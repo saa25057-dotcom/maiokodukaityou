@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>マイお小遣い帳 Pro</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f0f2f5; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: center; }
+        th { background-color: #4CAF50; color: white; }
+        .input-area { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 10px; }
+        input { padding: 8px; margin: 5px; border: 1px solid #ccc; border-radius: 4px; width: 150px; }
+        
+        /* ボタンのデザイン */
+        button { padding: 10px 20px; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-setup { background: #607d8b; }
+        .btn-plus { background: #2196F3; } /* 青色：増える */
+        .btn-minus { background: #f44336; } /* 赤色：減る */
+        button:hover { opacity: 0.8; }
+
+        .setup-area { background: #e8f5e9; border: 1px solid #4CAF50; }
+        .balance-display { font-size: 1.5em; color: #333; margin: 10px 0; }
+        .plus-text { color: #2196F3; font-weight: bold; }
+        .minus-text { color: #f44336; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="input-area setup-area" id="setupSection">
+    <h3>1. 最初の所持金を設定</h3>
+    <input type="number" id="initialBalance" placeholder="5000">
+    <button class="btn-setup" onclick="setInitialBalance()">設定する</button>
+</div>
+
+<div class="input-area">
+    <h2>2. お買い物・お小遣い入力</h2>
+    <div class="balance-display">
+        現在の残り： <strong><span id="currentBalance">0</span></strong> 円
+    </div>
+    内容: <input type="text" id="itemName" placeholder="例：お小遣い、お菓子">
+    金額: <input type="number" id="itemPrice" placeholder="300">
+    <br><br>
+    <button class="btn-plus" onclick="addRecord('plus')">＋ もらった（増える）</button>
+    <button class="btn-minus" onclick="addRecord('minus')">－ 払った（減る）</button>
+</div>
+
+<table id="recordTable">
+    <thead>
+        <tr>
+            <th>日付</th>
+            <th>内容</th>
+            <th>収支</th>
+            <th>残金</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+    let balance = 0;
+
+    function setInitialBalance() {
+        const initial = parseInt(document.getElementById('initialBalance').value);
+        if (isNaN(initial)) {
+            alert("数字を入力してください！");
+            return;
+        }
+        balance = initial;
+        updateDisplay();
+        document.getElementById('setupSection').style.opacity = "0.5";
+    }
+
+    function addRecord(type) {
+        const name = document.getElementById('itemName').value;
+        const price = parseInt(document.getElementById('itemPrice').value);
+        
+        if (!name || isNaN(price)) {
+            alert("内容と金額を入力してください！");
+            return;
+        }
+
+        let displayPrice = "";
+        let priceClass = "";
+
+        if (type === 'plus') {
+            balance += price;
+            displayPrice = "+" + price + "円";
+            priceClass = "plus-text";
+        } else {
+            balance -= price;
+            displayPrice = "-" + price + "円";
+            priceClass = "minus-text";
+        }
+
+        updateDisplay();
+
+        const table = document.getElementById('recordTable').getElementsByTagName('tbody')[0];
+        const newRow = table.insertRow(0); // 新しい記録を一番上に追加
+        
+        const now = new Date();
+        const dateStr = (now.getMonth()+1) + "/" + now.getDate();
+
+        newRow.innerHTML = `
+            <td>${dateStr}</td>
+            <td>${name}</td>
+            <td class="${priceClass}">${displayPrice}</td>
+            <td>${balance}円</td>
+        `;
+
+        // 入力欄をリセット
+        document.getElementById('itemName').value = "";
+        document.getElementById('itemPrice').value = "";
+    }
+
+    function updateDisplay() {
+        document.getElementById('currentBalance').innerText = balance.toLocaleString();
+    }
+</script>
+
+</body>
+</html>
